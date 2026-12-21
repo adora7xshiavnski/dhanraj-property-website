@@ -3,6 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function (w, d, s, u) {
+        if (w.oaiq) return;
+        var q = function () { (q.queue = q.queue || []).push(arguments); };
+        w.oaiq = q;
+        var js = d.createElement(s);
+        js.async = true;
+        js.src = u;
+        var first = d.getElementsByTagName(s)[0];
+        first.parentNode.insertBefore(js, first);
+      })(window, document, "script", "https://bzrcdn.openai.com/sdk/oaiq.min.js");
+
+      oaiq("init", {
+        pixelId: "2sHn7gLYTdAvtDme6oH6cz",
+      });
+    </script>
     <title>Dhanraj Property | Buy, Sell, Rent &amp; Invest in Indore</title>
     <meta
       name="description"

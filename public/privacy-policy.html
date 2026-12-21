@@ -3,6 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (function (w, d, s, u) {
+      if (w.oaiq) return;
+      var q = function () { (q.queue = q.queue || []).push(arguments); };
+      w.oaiq = q;
+      var js = d.createElement(s);
+      js.async = true;
+      js.src = u;
+      var first = d.getElementsByTagName(s)[0];
+      first.parentNode.insertBefore(js, first);
+    })(window, document, "script", "https://bzrcdn.openai.com/sdk/oaiq.min.js");
+
+    oaiq("init", {
+      pixelId: "2sHn7gLYTdAvtDme6oH6cz",
+    });
+  </script>
   <title>Privacy Policy | Dhanraj Property, Indore</title>
   <meta name="description" content="How Dhanraj Property, a real estate agency in Indore, collects, uses, shares and protects personal data from its website and Facebook and Instagram lead forms." />
   <link rel="canonical" href="https://dhanraj-property-website.vercel.app/privacy-policy" />
