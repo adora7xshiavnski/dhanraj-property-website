@@ -16,7 +16,14 @@ const toIntlNumber = (phone) => {
   return digits.length === 10 ? `91${digits}` : digits;
 };
 
-const EMPTY = { name: '', phone: '', email: '', interest: INTERESTS[0], message: '', consent: false, hp_check: '' };
+const PROPERTY_TYPES = ['Flat / Apartment', 'House / Villa', 'Plot / Land', 'Shop / Showroom', 'Office Space', 'Other'];
+const BUDGETS = ['Under 25 Lakh', '25 - 50 Lakh', '50 Lakh - 1 Crore', '1 - 2 Crore', 'Above 2 Crore'];
+const CALL_TIMES = ['Morning (9 am - 12 pm)', 'Afternoon (12 pm - 4 pm)', 'Evening (4 pm - 8 pm)'];
+
+const EMPTY = {
+  name: '', phone: '', email: '', interest: INTERESTS[0], propertyType: '', budget: '', location: '', callTime: '',
+  message: '', consent: false, hp_check: '',
+};
 
 export default function Contact() {
   const [form, setForm] = useState(EMPTY);
@@ -56,6 +63,18 @@ export default function Contact() {
 
   const firstName = () => form.name.trim().split(' ')[0];
 
+  // The extra optional details travel inside the message text, so the email template and the
+  // webhook (whose fields are fixed) receive them without any change on their side.
+  const extraDetails = () =>
+    [
+      form.propertyType && `Property type: ${form.propertyType}`,
+      form.budget && `Budget: ${form.budget}`,
+      form.location.trim() && `Preferred location: ${form.location.trim()}`,
+      form.callTime && `Best time to call: ${form.callTime}`,
+    ].filter(Boolean);
+
+  const fullMessage = () => [...extraDetails(), form.message.trim() && `Requirement: ${form.message.trim()}`].filter(Boolean).join('\n');
+
   const composeMessage = () =>
     [
       `Hello ${SITE.name},`,
@@ -63,6 +82,7 @@ export default function Contact() {
       `Phone: ${form.phone.trim()}`,
       form.email.trim() && `Email: ${form.email.trim()}`,
       `Interested in: ${form.interest}`,
+      ...extraDetails(),
       form.message.trim() && `Message: ${form.message.trim()}`,
     ]
       .filter(Boolean)
@@ -83,7 +103,7 @@ export default function Contact() {
         name: form.name.trim(),
         email: form.email.trim() || undefined,
         phone: form.phone.trim(),
-        message: form.message.trim() || undefined,
+        message: fullMessage() || undefined,
         consent: form.consent,
       });
       if (!saved) throw new Error('Lead webhook did not return 200.');
@@ -95,7 +115,7 @@ export default function Contact() {
         email: form.email.trim() || 'Not provided',
         reply_to: form.email.trim(),
         interest: form.interest,
-        message: form.message.trim() || '(No message)',
+        message: fullMessage() || '(No message)',
         phone_intl: toIntlNumber(form.phone),
         to_email: SITE.email,
         submitted_at: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
@@ -165,6 +185,31 @@ export default function Contact() {
               <label htmlFor="interest">I am looking to</label>
               <select id="interest" name="interest" value={form.interest} onChange={update}>
                 {INTERESTS.map((i) => <option key={i}>{i}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="propertyType">Property Type (optional)</label>
+              <select id="propertyType" name="propertyType" value={form.propertyType} onChange={update}>
+                <option value="">Select property type</option>
+                {PROPERTY_TYPES.map((i) => <option key={i}>{i}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="budget">Budget (optional)</label>
+              <select id="budget" name="budget" value={form.budget} onChange={update}>
+                <option value="">Select budget range</option>
+                {BUDGETS.map((i) => <option key={i}>{i}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="location">Preferred Location (optional)</label>
+              <input id="location" name="location" value={form.location} onChange={update} maxLength={100} placeholder="E.g. Vijay Nagar, Indore" />
+            </div>
+            <div className="field">
+              <label htmlFor="callTime">Best Time to Call (optional)</label>
+              <select id="callTime" name="callTime" value={form.callTime} onChange={update}>
+                <option value="">Any time</option>
+                {CALL_TIMES.map((i) => <option key={i}>{i}</option>)}
               </select>
             </div>
             <div className="field">
