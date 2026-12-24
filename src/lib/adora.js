@@ -39,6 +39,8 @@ export async function sendLead({ name, email, phone, message, consent }) {
     if (saved[p]) body[p] = saved[p];
   });
   if (consent === false) body.consent = false;
+  // TEMPORARY debug aid: key names only (no values). Remove once the webhook is confirmed working.
+  console.log('[adora] POST', WEBHOOK_URL, 'body keys:', Object.keys(JSON.parse(JSON.stringify(body))));
   try {
     const res = await fetch(WEBHOOK_URL, {
       method: 'POST',
