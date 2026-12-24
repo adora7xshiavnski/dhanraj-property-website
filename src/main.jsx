@@ -4,6 +4,9 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { ToastProvider } from './components/Toast.jsx';
 import './index.css';
+import { captureAdParams } from './lib/adora.js';
+
+captureAdParams();
 
 const container = document.getElementById('root');
 const app = (

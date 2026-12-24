@@ -4,6 +4,7 @@ import { useToast } from '../components/Toast.jsx';
 import Reveal from '../components/Reveal.jsx';
 import { trackEvent } from '../lib/pixel.js';
 import { sendEnquiryEmail } from '../lib/email.js';
+import { sendLead } from '../lib/adora.js';
 import { SITE, fullAddress, mapsEmbedUrl, mapsLinkUrl, whatsappLink } from '../data/site.js';
 import { MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from '../components/Icons.jsx';
 
@@ -77,7 +78,18 @@ export default function Contact() {
     }
     setSending(true);
     try {
-      await sendEnquiryEmail({
+      // The Adora7X webhook is the source of truth; its success decides what the visitor sees.
+      const saved = await sendLead({
+        name: form.name.trim(),
+        email: form.email.trim() || undefined,
+        phone: form.phone.trim(),
+        message: form.message.trim() || undefined,
+        consent: form.consent,
+      });
+      if (!saved) throw new Error('Lead webhook did not return 200.');
+
+      // Keep the existing notification email, but a failure here must not hide the saved lead.
+      sendEnquiryEmail({
         name: form.name.trim(),
         phone: form.phone.trim(),
         email: form.email.trim() || 'Not provided',
@@ -87,13 +99,9 @@ export default function Contact() {
         phone_intl: toIntlNumber(form.phone),
         to_email: SITE.email,
         submitted_at: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
-      });
+      }).catch((e) => console.error('Notification email failed:', e?.status));
 
       trackEvent('Lead', { content_name: 'Contact form', content_category: form.interest, method: 'email' });
-      // OpenAI Ads conversion: only reached after EmailJS confirmed the enquiry was sent.
-      if (window.oaiq) {
-        window.oaiq('measure', 'lead_created', { type: 'customer_action' });
-      }
       toast({
         type: 'success',
         title: `Thank you, ${firstName()}!`,
@@ -101,7 +109,6 @@ export default function Contact() {
       });
       setForm(EMPTY);
     } catch (e) {
-      console.error('Enquiry email failed:', e?.status, e?.text || e);
       toast({
         type: 'error',
         title: 'Enquiry not sent',
