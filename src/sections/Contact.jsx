@@ -90,6 +90,10 @@ export default function Contact() {
       });
 
       trackEvent('Lead', { content_name: 'Contact form', content_category: form.interest, method: 'email' });
+      // OpenAI Ads conversion: only reached after EmailJS confirmed the enquiry was sent.
+      if (window.oaiq) {
+        window.oaiq('measure', 'lead_created', { type: 'customer_action' });
+      }
       toast({
         type: 'success',
         title: `Thank you, ${firstName()}!`,
