@@ -18,10 +18,13 @@ const toIntlNumber = (phone) => {
 
 const PROPERTY_TYPES = ['Flat / Apartment', 'House / Villa', 'Plot / Land', 'Shop / Showroom', 'Office Space', 'Other'];
 const BUDGETS = ['Under 25 Lakh', '25 - 50 Lakh', '50 Lakh - 1 Crore', '1 - 2 Crore', 'Above 2 Crore'];
+const BHK_OPTIONS = ['1 BHK', '2 BHK', '3 BHK', '4 BHK', '5+ BHK'];
+const TIMELINES = ['Immediately', 'Within 1 month', 'Within 3 months', 'Within 6 months', 'Just exploring'];
+const SOURCES = ['Google search', 'Facebook / Instagram', 'WhatsApp', 'Friend or family', 'Hoarding / Newspaper', 'Other'];
 const CALL_TIMES = ['Morning (9 am - 12 pm)', 'Afternoon (12 pm - 4 pm)', 'Evening (4 pm - 8 pm)'];
 
 const EMPTY = {
-  name: '', phone: '', email: '', interest: INTERESTS[0], propertyType: '', budget: '', location: '', callTime: '',
+  name: '', phone: '', email: '', interest: INTERESTS[0], propertyType: '', bhk: '', budget: '', location: '', timeline: '', callTime: '', source: '',
   message: '', consent: false, hp_check: '',
 };
 
@@ -68,9 +71,12 @@ export default function Contact() {
   const extraDetails = () =>
     [
       form.propertyType && `Property type: ${form.propertyType}`,
+      form.bhk && `Bedrooms: ${form.bhk}`,
       form.budget && `Budget: ${form.budget}`,
       form.location.trim() && `Preferred location: ${form.location.trim()}`,
+      form.timeline && `Looking to move: ${form.timeline}`,
       form.callTime && `Best time to call: ${form.callTime}`,
+      form.source && `Heard about us via: ${form.source}`,
     ].filter(Boolean);
 
   const fullMessage = () => [...extraDetails(), form.message.trim() && `Requirement: ${form.message.trim()}`].filter(Boolean).join('\n');
@@ -195,6 +201,13 @@ export default function Contact() {
               </select>
             </div>
             <div className="field">
+              <label htmlFor="bhk">Bedrooms / BHK (optional)</label>
+              <select id="bhk" name="bhk" value={form.bhk} onChange={update}>
+                <option value="">Select BHK</option>
+                {BHK_OPTIONS.map((i) => <option key={i}>{i}</option>)}
+              </select>
+            </div>
+            <div className="field">
               <label htmlFor="budget">Budget (optional)</label>
               <select id="budget" name="budget" value={form.budget} onChange={update}>
                 <option value="">Select budget range</option>
@@ -206,10 +219,25 @@ export default function Contact() {
               <input id="location" name="location" value={form.location} onChange={update} maxLength={100} placeholder="E.g. Vijay Nagar, Indore" />
             </div>
             <div className="field">
+              <label htmlFor="timeline">When do you plan to move? (optional)</label>
+              <select id="timeline" name="timeline" value={form.timeline} onChange={update}>
+                <option value="">Select timeline</option>
+                {TIMELINES.map((i) => <option key={i}>{i}</option>)}
+              </select>
+            </div>
+            
+            <div className="field">
               <label htmlFor="callTime">Best Time to Call (optional)</label>
               <select id="callTime" name="callTime" value={form.callTime} onChange={update}>
                 <option value="">Any time</option>
                 {CALL_TIMES.map((i) => <option key={i}>{i}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="source">How did you hear about us? (optional)</label>
+              <select id="source" name="source" value={form.source} onChange={update}>
+                <option value="">Select one</option>
+                {SOURCES.map((i) => <option key={i}>{i}</option>)}
               </select>
             </div>
             <div className="field">
