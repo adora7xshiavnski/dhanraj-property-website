@@ -32,7 +32,10 @@ const readAdParams = () => {
 
 // POSTs the lead. Resolves true only on HTTP 200; false on any other status or network failure.
 export async function sendLead({ name, email, phone, message, consent }) {
-  if (!WEBHOOK_URL) return false;
+  if (!WEBHOOK_URL) {
+    console.warn('[adora] VITE_ADORA_WEBHOOK_URL is not set, so no request was sent.');
+    return false;
+  }
   const saved = readAdParams();
   const body = { pixelId: PIXEL_ID, name, email, phone, message, page_url: window.location.href };
   PARAMS.forEach((p) => {
@@ -48,8 +51,10 @@ export async function sendLead({ name, email, phone, message, consent }) {
       body: JSON.stringify(body),
       credentials: 'omit',
     });
+    console.log('[adora] webhook status:', res.status);
     return res.status === 200;
   } catch {
+    console.warn('[adora] request failed before a response (network or CORS).');
     return false;
   }
 }
